@@ -1,6 +1,20 @@
+from flask import Flask, render_template, request, send_file
+from reportlab.pdfgen import canvas
+import io
+import datetime
+
+# Step 1: Create the Flask app
+app = Flask(__name__)
+
+# Step 2: Home route (form)
+@app.route("/")
+def index():
+    return render_template("form.html")
+
+# Step 3: Calculation route
 @app.route("/calculate", methods=["POST"])
 def calculate():
-    # Get form data
+    # Collect form data
     emp_no = request.form["emp_no"]
     name = request.form["name"]
     designation = request.form["designation"]
@@ -18,7 +32,7 @@ def calculate():
     total = basic + da
     fifteen_days_wages = (total / 26) * 15
 
-    # Calculate years of service
+    # Years of service
     doj_date = datetime.datetime.strptime(doj, "%Y-%m-%d")
     dol_date = datetime.datetime.strptime(dol, "%Y-%m-%d")
     years = (dol_date - doj_date).days // 365
@@ -26,7 +40,7 @@ def calculate():
     # Gratuity formula
     gratuity = fifteen_days_wages * years
 
-    # Generate PDF
+    # PDF generation
     buffer = io.BytesIO()
     p = canvas.Canvas(buffer)
     p.drawString(100, 820, f"Employee No.: {emp_no}")
@@ -49,6 +63,10 @@ def calculate():
 
     buffer.seek(0)
     return send_file(buffer, as_attachment=True, download_name="gratuity_report.pdf", mimetype="application/pdf")
+
+# Step 4: Run the app
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000, debug=True)
 
 
 
